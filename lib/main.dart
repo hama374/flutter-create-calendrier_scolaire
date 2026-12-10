@@ -4,6 +4,7 @@ import 'screens/accueil.dart';
 import 'screens/mes_devoirs.dart';
 import 'screens/calendrier.dart';
 import 'screens/rappels.dart';
+import 'screens/progression.dart';
 import 'services/devoir_service.dart';
 
 Future<void> main() async {
@@ -11,7 +12,7 @@ Future<void> main() async {
 
   final service = DevoirService();
 
-  // Charger les devoirs avant de lancer l'application
+  // Charger les devoirs sauvegardés
   await service.charger();
 
   runApp(MonApplication(service: service));
@@ -58,6 +59,7 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
       MesDevoirs(service: widget.service),
       Calendrier(service: widget.service),
       Rappels(service: widget.service),
+      Progression(service: widget.service),
     ];
 
     return Scaffold(
@@ -95,6 +97,12 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
             icon: Icon(Icons.notifications_outlined),
             selectedIcon: Icon(Icons.notifications),
             label: 'Rappels',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Progression',
           ),
         ],
       ),
