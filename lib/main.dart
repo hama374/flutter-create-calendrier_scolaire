@@ -5,6 +5,7 @@ import 'screens/mes_devoirs.dart';
 import 'screens/calendrier.dart';
 import 'screens/rappels.dart';
 import 'screens/progression.dart';
+import 'screens/devoirs_termines.dart';
 import 'services/devoir_service.dart';
 
 Future<void> main() async {
@@ -53,13 +54,14 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
 
   @override
   Widget build(BuildContext context) {
-    // Liste des interfaces principales
+    // Liste des interfaces accessibles depuis le menu
     final pages = [
       const Accueil(),
       MesDevoirs(service: widget.service),
       Calendrier(service: widget.service),
       Rappels(service: widget.service),
       Progression(service: widget.service),
+      DevoirsTermines(service: widget.service),
     ];
 
     return Scaffold(
@@ -103,6 +105,12 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
             label: 'Progression',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            selectedIcon: Icon(Icons.check_circle),
+            label: 'Terminés',
           ),
         ],
       ),
