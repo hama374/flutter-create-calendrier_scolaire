@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/devoir.dart';
 import '../services/devoir_service.dart';
+import 'ajouter_devoir.dart';
 
 class MesDevoirs extends StatefulWidget {
   final DevoirService service;
@@ -14,6 +16,42 @@ class MesDevoirs extends StatefulWidget {
 class _MesDevoirsState extends State<MesDevoirs> {
   String filtre = 'Tous';
 
+  // Ajouter un devoir
+  Future<void> ajouter() async {
+    final resultat = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AjouterDevoir(service: widget.service),
+      ),
+    );
+
+    if (resultat == true && mounted) {
+      setState(() {});
+    }
+  }
+
+  // Modifier un devoir
+  Future<void> modifier(Devoir devoir) async {
+    final resultat = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            AjouterDevoir(service: widget.service, devoir: devoir),
+      ),
+    );
+
+    if (resultat == true && mounted) {
+      setState(() {});
+    }
+  }
+
+  // Supprimer un devoir
+  void supprimer(int index) {
+    setState(() {
+      widget.service.supprimerDevoir(index);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final devoirs = widget.service.devoirs.where((devoir) {
@@ -24,19 +62,27 @@ class _MesDevoirsState extends State<MesDevoirs> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
+
       appBar: AppBar(
         title: const Text('Mes devoirs'),
         backgroundColor: Colors.white,
       ),
+
       body: Padding(
         padding: const EdgeInsets.all(16),
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
-            const Text('Tous mes travaux en un endroit'),
+            const Text(
+              'Tous mes travaux en un endroit',
+              style: TextStyle(fontSize: 15),
+            ),
+
             const SizedBox(height: 20),
 
-            // Filtrer les devoirs
+            // Filtres
             Wrap(
               spacing: 10,
               children: ['Tous', 'À faire', 'Terminés'].map((nom) {
@@ -54,17 +100,36 @@ class _MesDevoirsState extends State<MesDevoirs> {
 
             const SizedBox(height: 20),
 
-            // Afficher les devoirs
+            // Nombre de devoirs
+            Text(
+              '${devoirs.length} devoir(s)',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+
+            const SizedBox(height: 10),
+
+            // Liste des devoirs
             Expanded(
               child: devoirs.isEmpty
-                  ? const Center(child: Text('Aucun devoir à afficher'))
+                  ? const Center(
+                      child: Text(
+                        'Aucun devoir à afficher',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    )
                   : ListView.builder(
                       itemCount: devoirs.length,
                       itemBuilder: (context, index) {
                         final devoir = devoirs[index];
 
+                        final indexOriginal = widget.service.devoirs.indexOf(
+                          devoir,
+                        );
+
                         return Card(
                           color: Colors.white,
+                          margin: const EdgeInsets.only(bottom: 12),
+
                           child: ListTile(
                             leading: Checkbox(
                               value: devoir.termine,
@@ -74,25 +139,52 @@ class _MesDevoirsState extends State<MesDevoirs> {
                                 });
                               },
                             ),
-                            title: Text(devoir.titre),
+
+                            title: Text(
+                              devoir.titre,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                decoration: devoir.termine
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
+                              ),
+                            ),
+
                             subtitle: Text(
                               '${devoir.matiere}\n'
-                              '${devoir.dateLimite.day}/'
+                              'Date : ${devoir.dateLimite.day}/'
                               '${devoir.dateLimite.month}/'
-                              '${devoir.dateLimite.year}',
+                              '${devoir.dateLimite.year}\n'
+                              'Priorité : ${devoir.priorite}',
                             ),
-                            trailing: IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  widget.service.supprimerDevoir(
-                                    widget.service.devoirs.indexOf(devoir),
-                                  );
-                                });
-                              },
+
+                            isThreeLine: true,
+
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Modifier
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit,
+                                    color: Color(0xFF4263EB),
+                                  ),
+                                  onPressed: () {
+                                    modifier(devoir);
+                                  },
+                                ),
+
+                                // Supprimer
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                  ),
+                                  onPressed: () {
+                                    supprimer(indexOriginal);
+                                  },
+                                ),
+                              ],
                             ),
                           ),
                         );
@@ -100,16 +192,18 @@ class _MesDevoirsState extends State<MesDevoirs> {
                     ),
             ),
 
+            // Bouton Ajouter
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: ElevatedButton(
+              child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF4263EB),
                   foregroundColor: Colors.white,
                 ),
-                onPressed: null,
-                child: const Text('+ Ajouter un devoir'),
+                onPressed: ajouter,
+                icon: const Icon(Icons.add),
+                label: const Text('Ajouter un devoir'),
               ),
             ),
           ],
