@@ -2,47 +2,77 @@ import 'package:flutter/material.dart';
 
 import 'screens/accueil.dart';
 import 'screens/mes_devoirs.dart';
+import 'screens/calendrier.dart';
 import 'services/devoir_service.dart';
 
-void main() {
-  runApp(const MonApplication());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final service = DevoirService();
+
+  // Charger les devoirs avant de lancer l'application
+  await service.charger();
+
+  runApp(MonApplication(service: service));
 }
 
 class MonApplication extends StatelessWidget {
-  const MonApplication({super.key});
+  final DevoirService service;
+
+  const MonApplication({
+    super.key,
+    required this.service,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Calendrier scolaire',
+
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4263EB)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4263EB),
+        ),
       ),
-      home: const NavigationPrincipale(),
+
+      home: NavigationPrincipale(service: service),
     );
   }
 }
 
 class NavigationPrincipale extends StatefulWidget {
-  const NavigationPrincipale({super.key});
+  final DevoirService service;
+
+  const NavigationPrincipale({
+    super.key,
+    required this.service,
+  });
 
   @override
-  State<NavigationPrincipale> createState() => _NavigationPrincipaleState();
+  State<NavigationPrincipale> createState() =>
+      _NavigationPrincipaleState();
 }
 
-class _NavigationPrincipaleState extends State<NavigationPrincipale> {
-  int pageActuelle = 0;
+class _NavigationPrincipaleState
+    extends State<NavigationPrincipale> {
 
-  final DevoirService service = DevoirService();
+  int pageActuelle = 0;
 
   @override
   Widget build(BuildContext context) {
-    final pages = [const Accueil(), MesDevoirs(service: service)];
+    final pages = [
+      const Accueil(),
+      MesDevoirs(service: widget.service),
+      Calendrier(service: widget.service),
+    ];
 
     return Scaffold(
-      body: IndexedStack(index: pageActuelle, children: pages),
+      body: IndexedStack(
+        index: pageActuelle,
+        children: pages,
+      ),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: pageActuelle,
@@ -65,9 +95,14 @@ class _NavigationPrincipaleState extends State<NavigationPrincipale> {
             selectedIcon: Icon(Icons.assignment),
             label: 'Devoirs',
           ),
+
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: 'Calendrier',
+          ),
         ],
       ),
     );
   }
 }
-
