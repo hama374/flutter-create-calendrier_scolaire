@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/accueil.dart';
 import 'screens/mes_devoirs.dart';
 import 'screens/calendrier.dart';
+import 'screens/rappels.dart';
 import 'services/devoir_service.dart';
 
 Future<void> main() async {
@@ -19,10 +20,7 @@ Future<void> main() async {
 class MonApplication extends StatelessWidget {
   final DevoirService service;
 
-  const MonApplication({
-    super.key,
-    required this.service,
-  });
+  const MonApplication({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +30,7 @@ class MonApplication extends StatelessWidget {
 
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4263EB),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4263EB)),
       ),
 
       home: NavigationPrincipale(service: service),
@@ -45,34 +41,27 @@ class MonApplication extends StatelessWidget {
 class NavigationPrincipale extends StatefulWidget {
   final DevoirService service;
 
-  const NavigationPrincipale({
-    super.key,
-    required this.service,
-  });
+  const NavigationPrincipale({super.key, required this.service});
 
   @override
-  State<NavigationPrincipale> createState() =>
-      _NavigationPrincipaleState();
+  State<NavigationPrincipale> createState() => _NavigationPrincipaleState();
 }
 
-class _NavigationPrincipaleState
-    extends State<NavigationPrincipale> {
-
+class _NavigationPrincipaleState extends State<NavigationPrincipale> {
   int pageActuelle = 0;
 
   @override
   Widget build(BuildContext context) {
+    // Liste des interfaces principales
     final pages = [
       const Accueil(),
       MesDevoirs(service: widget.service),
       Calendrier(service: widget.service),
+      Rappels(service: widget.service),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: pageActuelle,
-        children: pages,
-      ),
+      body: IndexedStack(index: pageActuelle, children: pages),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: pageActuelle,
@@ -100,6 +89,12 @@ class _NavigationPrincipaleState
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month),
             label: 'Calendrier',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.notifications_outlined),
+            selectedIcon: Icon(Icons.notifications),
+            label: 'Rappels',
           ),
         ],
       ),
